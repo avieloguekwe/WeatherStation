@@ -1,14 +1,16 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
 <Shell
     x:Class="WeatherStation.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:WeatherStation"
-    Title="WeatherStation">
+    xmlns:views="clr-namespace:WeatherStation.Views"
+    Title="Weather Station"
+    Shell.FlyoutBehavior="Disabled">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <!-- Five tabs. Each page is created through dependency injection (see MauiProgram). -->
+    <TabBar>
+        <ShellContent Title="Today" Icon="tab_today.png" Route="today"
+                      ContentTemplate="{DataTemplate views:HomePage}" />
+    </TabBar>
 
 </Shell>

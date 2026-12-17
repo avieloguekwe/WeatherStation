@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             x:Class="WeatherStation.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Title="Today"
+             Shell.NavBarIsVisible="False">
+
+    <!-- Pull down to refresh (on Windows use the ⋯ menu or "Try again"). -->
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <Grid x:Name="LayoutRoot"
+                  Padding="16,12,16,24"
+                  RowSpacing="16" ColumnSpacing="20"
+                  RowDefinitions="Auto,Auto,Auto"
+                  ColumnDefinitions="*"
+                  MaximumWidthRequest="1200">
+
+                <!-- ================= Main column ================= -->
+                <VerticalStackLayout x:Name="MainColumn" Spacing="14">
+
+                    <!-- Offline / error banner -->
+                    <Border Style="{StaticResource Banner}" IsVisible="{Binding HasStatusMessage}">
+                        <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Warning}"
+                               FontSize="{DynamicResource FontCaption}" />
+                    </Border>
+
+                    <!-- Hero card: place, big temperature, condition -->
+                    <Border x:Name="Hero"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 24"
+                            Background="{Binding HeroBrush}"
+                            MinimumHeightRequest="250">
+                        <Grid>
+                            <!-- The user's own photo for this place (FilePicker) -->
+                            <Image Source="{Binding HeroImage}" Aspect="AspectFill" IsVisible="{Binding HasHeroImage}" />
+                            <BoxView Color="Black" Opacity="0.38" IsVisible="{Binding HasHeroImage}" />
+
+                            <Grid Padding="20,16" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <VerticalStackLayout VerticalOptions="Center">
+                                        <Label Text="{Binding LocationName}" Style="{StaticResource OnHero}"
+                                               FontFamily="OpenSansSemibold" FontSize="{DynamicResource FontTitle}"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding LocationSubtitle}" Style="{StaticResource OnHero}"
+                                               Opacity="0.85" FontSize="{DynamicResource FontCaption}" />
+                                    </VerticalStackLayout>
+                                    <Button x:Name="StarButton" Grid.Column="1"
+                                            Text="{Binding FavouriteGlyph}"
+                                            Command="{Binding ToggleFavouriteCommand}"
+                                            Style="{StaticResource IconButton}"
+                                            TextColor="#FFD54F" FontSize="26"
+                                            SemanticProperties.Description="Add or remove from favourites"
+                                            ToolTipProperties.Text="Favourite" />
+                                    <Button Grid.Column="2" Text="⋯"
+                                            Clicked="OnMoreClicked"
+                                            Style="{StaticResource IconButton}"
+                                            TextColor="White" FontSize="26"
+                                            SemanticProperties.Description="More options"
+                                            ToolTipProperties.Text="More options" />
+                                </Grid>
+
+                                <HorizontalStackLayout Grid.Row="1" Spacing="10" VerticalOptions="Center">
+                                    <Image x:Name="ConditionImage" Source="{Binding ConditionIcon}"
+                                           WidthRequest="96" HeightRequest="96" />
+                                    <VerticalStackLayout VerticalOptions="Center">
+                                        <Label Text="{Binding Temperature}" Style="{StaticResource OnHero}"
+                                               FontFamily="OpenSansSemibold" FontSize="{DynamicResource FontHero}" />
+                                        <Label Text="{Binding Condition}" Style="{StaticResource OnHero}"
+                                               FontSize="{DynamicResource FontSubtitle}" />
+                                    </VerticalStackLayout>
+                                </HorizontalStackLayout>
+
+                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding HighLow}" Style="{StaticResource OnHero}" VerticalOptions="Center" />
+                                    <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                                       Color="White" WidthRequest="18" HeightRequest="18" />
+                                    <Label Grid.Column="2" Text="{Binding UpdatedText}" Style="{StaticResource OnHero}"
+                                           Opacity="0.85" FontSize="{DynamicResource FontCaption}" VerticalOptions="Center" />
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Shown when there is nothing to display (first run offline, API failure) -->
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding ShowEmpty}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="{Binding EmptyMessage}" HorizontalTextAlignment="Center" />
+                            <Button Text="Try again" Command="{Binding RefreshCommand}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Detail tiles -->
+                    <Grid IsVisible="{Binding HasData}" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto"
+                          ColumnSpacing="10" RowSpacing="10">
+                        <Border Style="{StaticResource CardAlt}">
+                            <VerticalStackLayout>
+                                <Label Text="Feels like" Style="{StaticResource Caption}" />
+                                <Label Text="{Binding FeelsLike}" Style="{StaticResource Subtitle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardAlt}">
+                            <VerticalStackLayout>
+                                <Label Text="Humidity" Style="{StaticResource Caption}" />
+                                <Label Text="{Binding Humidity}" Style="{StaticResource Subtitle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardAlt}">
+                            <VerticalStackLayout>
+                                <Label Text="Wind" Style="{StaticResource Caption}" />
+                                <Label Text="{Binding Wind}" Style="{StaticResource Subtitle}" LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Style="{StaticResource CardAlt}">
+                            <VerticalStackLayout>
+                                <Label Text="Rain today" Style="{StaticResource Caption}" />
+                                <Label Text="{Binding RainChance}" Style="{StaticResource Subtitle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardAlt}">
+                            <VerticalStackLayout>
+                                <Label Text="Rain now" Style="{StaticResource Caption}" />
+                                <Label Text="{Binding Precipitation}" Style="{StaticResource Subtitle}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardAlt}">
+                            <VerticalStackLayout>
+                                <Label Text="Sunrise / set" Style="{StaticResource Caption}" />
+                                <Label Text="{Binding SunTimes}" Style="{StaticResource Subtitle}" LineBreakMode="TailTruncation" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- Hourly chart (GraphicsView + IDrawable) -->
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding HasData}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Next 24 hours" Style="{StaticResource Subtitle}" />
+                            <Label Text="Temperature line, with bars showing the chance of rain" Style="{StaticResource Caption}" />
+                            <GraphicsView Drawable="{Binding Chart}" HeightRequest="160" Margin="0,6,0,0" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Link to the activity planner -->
+                    <Border Style="{StaticResource Card}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                <Label Text="Activity planner" Style="{StaticResource Subtitle}" />
+                                <Label Text="{Binding ActivitiesText}" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Plan here" Command="{Binding PlanActivityCommand}" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- ================= Daily forecast column ================= -->
+                <VerticalStackLayout x:Name="SideColumn" Grid.Row="1" Spacing="6" IsVisible="{Binding HasData}">
+                    <Label Text="{Binding ForecastHeader}" Style="{StaticResource SectionHeader}" />
+                    <Border Style="{StaticResource Card}" Padding="6">
+                        <VerticalStackLayout x:Name="DaysList" BindableLayout.ItemsSource="{Binding Days}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DayItem">
+                                    <VerticalStackLayout Padding="8,6">
+                                        <VerticalStackLayout.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding ToggleDayCommand, Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, x:DataType=vm:HomeViewModel}"
+                                                CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout.GestureRecognizers>
+
+                                        <Grid ColumnDefinitions="92,36,*,Auto,Auto,16" ColumnSpacing="8" MinimumHeightRequest="40">
+                                            <Label Text="{Binding DayLabel}" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                                            <Image Grid.Column="1" Source="{Binding Icon}" WidthRequest="32" HeightRequest="32" />
+                                            <Label Grid.Column="2" Text="{Binding Description}" Style="{StaticResource Muted}"
+                                                   FontSize="{DynamicResource FontCaption}"
+                                                   VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                            <Label Grid.Column="3" Text="{Binding RainChance}" TextColor="#1E88E5"
+                                                   FontSize="{DynamicResource FontCaption}" VerticalOptions="Center" />
+                                            <Label Grid.Column="4" VerticalOptions="Center">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="{Binding High}" FontFamily="OpenSansSemibold" />
+                                                        <Span Text="  " />
+                                                        <Span Text="{Binding Low}"
+                                                              TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <Label Grid.Column="5" Text="{Binding Chevron}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                                        </Grid>
+
+                                        <!-- Extra details when the row is tapped -->
+                                        <Grid IsVisible="{Binding IsExpanded}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                                              Margin="44,4,0,6" ColumnSpacing="8" RowSpacing="4">
+                                            <Label Style="{StaticResource Caption}">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="Max wind  " />
+                                                        <Span Text="{Binding Wind}" FontFamily="OpenSansSemibold" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <Label Grid.Column="1" Style="{StaticResource Caption}">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="Rainfall  " />
+                                                        <Span Text="{Binding Rainfall}" FontFamily="OpenSansSemibold" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <Label Grid.Row="1" Style="{StaticResource Caption}">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="UV index  " />
+                                                        <Span Text="{Binding Uv}" FontFamily="OpenSansSemibold" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                            <Label Grid.Row="1" Grid.Column="1" Style="{StaticResource Caption}">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="Sun  " />
+                                                        <Span Text="{Binding Sun}" FontFamily="OpenSansSemibold" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Required credit (CC-BY 4.0 licence) -->
+                <Label x:Name="Credit" Grid.Row="2"
+                       Text="Weather data by Open-Meteo.com"
+                       HorizontalOptions="Center"
+                       TextDecorations="Underline"
+                       TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                       FontSize="{DynamicResource FontCaption}"
+                       Padding="8">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding OpenCreditCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </Grid>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>
