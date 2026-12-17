@@ -1,0 +1,3 @@
+GitHub repository: https://github.com/YOUR-USERNAME/WeatherStation
+
+(If the repository is private, DonH-ITS has been invited as a collaborator.)
