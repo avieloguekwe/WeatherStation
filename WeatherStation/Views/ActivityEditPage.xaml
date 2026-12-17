@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             x:Class="WeatherStation.Views.ActivityEditPage"
+             x:DataType="vm:ActivityEditViewModel"
+             Title="{Binding PageTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,12,16,32" Spacing="12" MaximumWidthRequest="700">
+
+            <Border Style="{StaticResource Banner}" IsVisible="{Binding HasStatusMessage}">
+                <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Warning}" />
+            </Border>
+
+            <!-- Form -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="What are you planning?" Style="{StaticResource SectionHeader}" Margin="0" />
+                    <Entry x:Name="TitleEntry" Text="{Binding Title}" Placeholder="e.g. Walk on Dollymount Strand"
+                           MaxLength="{Binding TitleMaxLength}" ClearButtonVisibility="WhileEditing" />
+
+                    <Label Text="Type of activity" Style="{StaticResource SectionHeader}" />
+                    <Picker ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" Title="Choose a type" />
+
+                    <Label Text="Where" Style="{StaticResource SectionHeader}" />
+                    <Picker ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" Title="Choose a place" />
+
+                    <Label Text="When" Style="{StaticResource SectionHeader}" />
+                    <DatePicker Date="{Binding Date}" MinimumDate="{Binding MinimumDate}" MaximumDate="{Binding MaximumDate}"
+                                Format="dddd d MMMM yyyy" />
+
+                    <Label Text="Notes (optional)" Style="{StaticResource SectionHeader}" />
+                    <Editor Text="{Binding Notes}" Placeholder="Who's coming, what to bring…" AutoSize="TextChanges"
+                            MinimumHeightRequest="80" MaxLength="{Binding NotesMaxLength}" />
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0" IsVisible="{Binding IsEditing}">
+                        <Label Text="Completed" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding IsCompleted}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Live forecast preview for the chosen type / place / date -->
+            <Border x:Name="PreviewCard" Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Weather for this plan" Style="{StaticResource Subtitle}" VerticalOptions="Center" />
+                        <Border Grid.Column="1" BackgroundColor="{Binding PreviewColor}" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 10" Padding="10,4">
+                            <Label Text="{Binding PreviewLevel}" TextColor="White" FontFamily="OpenSansSemibold"
+                                   FontSize="{DynamicResource FontCaption}" />
+                        </Border>
+                    </Grid>
+                    <HorizontalStackLayout Spacing="10">
+                        <Image Source="{Binding PreviewIcon}" WidthRequest="44" HeightRequest="44" IsVisible="{Binding HasPreviewForecast}" />
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="24" HeightRequest="24" />
+                        <Label Text="{Binding PreviewText}" VerticalOptions="Center" LineBreakMode="WordWrap" MaximumWidthRequest="560" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding PreviewReasons}" Style="{StaticResource Caption}" />
+                    <Button Text="{Binding BetterDayText}" IsVisible="{Binding HasBetterDay}"
+                            Command="{Binding UseBetterDayCommand}" Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding ValidationMessage}" IsVisible="{Binding HasValidationMessage}" TextColor="{StaticResource Poor}" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" />
+                <Button Grid.Column="1" Text="Save" Command="{Binding SaveCommand}" />
+            </Grid>
+
+            <Button Text="Delete activity" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}"
+                    IsVisible="{Binding IsEditing}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,156 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             x:Class="WeatherStation.Views.PlannerPage"
+             x:DataType="vm:PlannerViewModel"
+             Title="Activity planner">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <CollectionView x:Name="ActivitiesList"
+                        ItemsSource="{Binding Items}"
+                        SelectionMode="None"
+                        MaximumWidthRequest="900">
+
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16,12,16,4" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Activity planner" Style="{StaticResource Title}" />
+                            <Label Text="{Binding Summary}" Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="+ New activity" Command="{Binding AddCommand}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="Upcoming" Style="{StaticResource Chip}"
+                                Command="{Binding SetFilterCommand}" CommandParameter="Upcoming">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="Upcoming">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Text="Completed" Style="{StaticResource Chip}"
+                                Command="{Binding SetFilterCommand}" CommandParameter="Completed">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="Completed">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Text="All" Style="{StaticResource Chip}"
+                                Command="{Binding SetFilterCommand}" CommandParameter="All">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding Filter}" Value="All">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="TextColor" Value="White" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" WidthRequest="20" HeightRequest="20" />
+                    </HorizontalStackLayout>
+
+                    <Border Style="{StaticResource Banner}" IsVisible="{Binding HasStatusMessage}">
+                        <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Warning}" />
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding IsEmpty}" Margin="0,12,0,0">
+                        <Label Text="{Binding EmptyText}" HorizontalTextAlignment="Center" Style="{StaticResource Muted}" />
+                    </Border>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ActivityItem">
+                    <Grid Padding="16,6">
+                        <Border Style="{StaticResource Card}" Padding="12">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsCompleted}" Value="True">
+                                    <Setter Property="Opacity" Value="0.7" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding EditCommand, Source={RelativeSource AncestorType={x:Type vm:PlannerViewModel}}, x:DataType=vm:PlannerViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <!-- Tick box to mark the activity done -->
+                                <Button Text="{Binding CheckGlyph}"
+                                        WidthRequest="36" HeightRequest="36" MinimumWidthRequest="36" MinimumHeightRequest="36"
+                                        CornerRadius="18" Padding="0" FontSize="18"
+                                        BorderWidth="2" BorderColor="{StaticResource Primary}"
+                                        BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
+                                        VerticalOptions="Start"
+                                        SemanticProperties.Description="Mark as done"
+                                        ToolTipProperties.Text="Mark as done / not done"
+                                        Command="{Binding ToggleCompleteCommand, Source={RelativeSource AncestorType={x:Type vm:PlannerViewModel}}, x:DataType=vm:PlannerViewModel}"
+                                        CommandParameter="{Binding .}" />
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                    <Label FontFamily="OpenSansSemibold" FontSize="{DynamicResource FontSubtitle}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding KindEmoji}" />
+                                                <Span Text="  " />
+                                                <Span Text="{Binding Title}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                                <Setter Property="TextDecorations" Value="Strikethrough" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Style="{StaticResource Caption}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="ðŸ“ " />
+                                                <Span Text="{Binding LocationName}" />
+                                                <Span Text="   ðŸ—“ " />
+                                                <Span Text="{Binding DateText}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+
+                                    <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
+                                        <Image Source="{Binding ForecastIcon}" WidthRequest="30" HeightRequest="30" IsVisible="{Binding HasForecast}" />
+                                        <Label Text="{Binding ForecastText}" FontSize="{DynamicResource FontCaption}" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                                    </HorizontalStackLayout>
+
+                                    <Label Text="{Binding Reasons}" IsVisible="{Binding HasReasons}" Style="{StaticResource Caption}" />
+                                    <Label Text="{Binding BetterDayText}" IsVisible="{Binding HasBetterDay}"
+                                           FontSize="{DynamicResource FontCaption}"
+                                           TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                    <Label Text="{Binding Notes}" IsVisible="{Binding HasNotes}" Style="{StaticResource Muted}"
+                                           FontAttributes="Italic" FontSize="{DynamicResource FontCaption}" MaxLines="3" LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+
+                                <!-- Verdict badge + delete -->
+                                <VerticalStackLayout Grid.Column="2" Spacing="6" HorizontalOptions="End">
+                                    <Border BackgroundColor="{Binding LevelColor}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,4">
+                                        <Label Text="{Binding LevelText}" TextColor="White" FontSize="{DynamicResource FontCaption}" FontFamily="OpenSansSemibold" />
+                                    </Border>
+                                    <Button Text="Delete" Style="{StaticResource DangerButton}" Padding="8,2"
+                                            MinimumHeightRequest="32" FontSize="{DynamicResource FontCaption}"
+                                            HorizontalOptions="End"
+                                            Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type vm:PlannerViewModel}}, x:DataType=vm:PlannerViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <Label Text="Tap an activity to edit it. Ratings use the rain and wind limits from Settings."
+                       Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Padding="16,8,16,24" />
+            </CollectionView.Footer>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

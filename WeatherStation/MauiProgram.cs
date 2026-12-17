@@ -58,5 +58,11 @@ public static class MauiProgram
         services.AddSingleton<PlacesPage>();
         services.AddSingleton<CompareViewModel>();
         services.AddSingleton<ComparePage>();
+        services.AddSingleton<PlannerViewModel>();
+        services.AddSingleton<PlannerPage>();
+
+        // The add/edit page is created fresh each time it is opened.
+        services.AddTransient<ActivityEditViewModel>();
+        services.AddTransient<ActivityEditPage>();
     }
 }
