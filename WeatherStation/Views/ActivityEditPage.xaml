@@ -21,10 +21,10 @@
                            MaxLength="{Binding TitleMaxLength}" ClearButtonVisibility="WhileEditing" />
 
                     <Label Text="Type of activity" Style="{StaticResource SectionHeader}" />
-                    <Picker ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" Title="Choose a type" />
+                    <Picker ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" />
 
                     <Label Text="Where" Style="{StaticResource SectionHeader}" />
-                    <Picker ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" Title="Choose a place" />
+                    <Picker ItemsSource="{Binding Locations}" SelectedItem="{Binding SelectedLocation}" />
 
                     <Label Text="When" Style="{StaticResource SectionHeader}" />
                     <DatePicker Date="{Binding Date}" MinimumDate="{Binding MinimumDate}" MaximumDate="{Binding MaximumDate}"

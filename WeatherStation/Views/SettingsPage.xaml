@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             x:Class="WeatherStation.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Settings"
+             Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,12,16,32" Spacing="6" MaximumWidthRequest="700">
+
+            <Label Text="Settings" Style="{StaticResource Title}" />
+            <Label Text="Changes apply straight away and are remembered next time you open the app." Style="{StaticResource Muted}" />
+
+            <Border Style="{StaticResource Banner}" IsVisible="{Binding HasStatusMessage}" Margin="0,8,0,0">
+                <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Warning}" />
+            </Border>
+
+            <!-- Units -->
+            <Label Text="Units" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}" Padding="16,6">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Temperature" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" ItemsSource="{Binding TemperatureUnits}" SelectedIndex="{Binding TemperatureUnitIndex}" MinimumWidthRequest="170" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Wind speed" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" ItemsSource="{Binding WindUnits}" SelectedIndex="{Binding WindUnitIndex}" MinimumWidthRequest="170" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Display -->
+            <Label Text="Display" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}" Padding="16,6">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Appearance" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" ItemsSource="{Binding Themes}" SelectedIndex="{Binding ThemeIndex}" MinimumWidthRequest="170" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Text size" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" ItemsSource="{Binding TextSizes}" SelectedIndex="{Binding TextSizeIndex}" MinimumWidthRequest="170" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Daily forecast shows" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" ItemsSource="{Binding ForecastDayChoices}" SelectedIndex="{Binding ForecastDaysIndex}" MinimumWidthRequest="170" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="48">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Animations" />
+                            <Label Text="Turn off for reduced motion" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding AnimationsEnabled}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Locations & data -->
+            <Label Text="Forecasts" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}" Padding="16,6">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Text="Start-up location" VerticalOptions="Center" />
+                        <Picker Grid.Column="1" ItemsSource="{Binding LocationOptions}" SelectedItem="{Binding SelectedDefaultLocation}" MinimumWidthRequest="170" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Download new forecasts" />
+                            <Label Text="Saved forecasts newer than this are reused" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Column="1" ItemsSource="{Binding RefreshChoices}" SelectedIndex="{Binding RefreshIndex}" MinimumWidthRequest="170" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Planner thresholds -->
+            <Label Text="Activity planner" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding RainWarningText}" />
+                    <Slider Minimum="10" Maximum="100" Value="{Binding RainWarningPercent}" />
+                    <Label Text="{Binding WindWarningText}" Margin="0,8,0,0" />
+                    <Slider Minimum="10" Maximum="120" Value="{Binding WindWarningKmh}" />
+                    <Label Text="Picnics and beach days are stricter about rain; cycling is stricter about wind."
+                           Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Data -->
+            <Label Text="Saved data" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding CacheInfo}" />
+                    <Label Text="{Binding DataFolder}" Style="{StaticResource Caption}" LineBreakMode="CharacterWrap" />
+                    <HorizontalStackLayout Spacing="10">
+                        <Button Text="Clear saved forecasts" Style="{StaticResource SecondaryButton}" Command="{Binding ClearCacheCommand}" />
+                        <Button Text="Reset settings" Style="{StaticResource DangerButton}" Command="{Binding ResetCommand}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- About + required credit -->
+            <Label Text="About" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Weather Station" FontFamily="OpenSansSemibold" />
+                    <Label Text="{Binding AppVersion}" Style="{StaticResource Caption}" />
+                    <Label Text="Weather data by Open-Meteo.com" TextDecorations="Underline"
+                           TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenCreditCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Label Text="Forecast data is licensed under CC BY 4.0." Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

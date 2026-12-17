@@ -4,7 +4,8 @@
              xmlns:vm="clr-namespace:WeatherStation.ViewModels"
              x:Class="WeatherStation.Views.PlacesPage"
              x:DataType="vm:PlacesViewModel"
-             Title="Places">
+             Title="Places"
+             Shell.NavBarIsVisible="False">
 
     <CollectionView x:Name="PlacesList"
                     ItemsSource="{Binding Groups}"
@@ -15,6 +16,7 @@
         <!-- ===== Search box + worldwide results ===== -->
         <CollectionView.Header>
             <VerticalStackLayout Padding="16,12,16,0" Spacing="10">
+                <Label Text="Places" Style="{StaticResource Title}" />
                 <Border Style="{StaticResource Card}" Padding="12,4">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                         <Entry Text="{Binding SearchText}"

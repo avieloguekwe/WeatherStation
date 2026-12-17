@@ -17,6 +17,8 @@
                       ContentTemplate="{DataTemplate views:ComparePage}" />
         <ShellContent Title="Planner" Icon="tab_planner.png" Route="planner"
                       ContentTemplate="{DataTemplate views:PlannerPage}" />
+        <ShellContent Title="Settings" Icon="tab_settings.png" Route="settings"
+                      ContentTemplate="{DataTemplate views:SettingsPage}" />
     </TabBar>
 
 </Shell>

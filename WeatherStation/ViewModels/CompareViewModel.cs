@@ -5,8 +5,11 @@ using WeatherStation.Services;
 
 namespace WeatherStation.ViewModels;
 
-/// <summary>Summary of one side of the comparison.</summary>
-public class CompareSide
+/// <summary>
+/// Summary of one side of the comparison. A record, so two summaries with the same values are
+/// "equal" and SetProperty skips the update (no needless re-render or image reload).
+/// </summary>
+public record CompareSide
 {
     public string Name { get; init; } = string.Empty;
     public string Icon { get; init; } = "wx_cloudy.png";
@@ -90,8 +93,30 @@ public class CompareViewModel : BaseViewModel
         }
     }
 
-    public CompareSide? SideA { get => _sideA; private set => SetProperty(ref _sideA, value); }
-    public CompareSide? SideB { get => _sideB; private set => SetProperty(ref _sideB, value); }
+    public CompareSide? SideA
+    {
+        get => _sideA;
+        private set
+        {
+            if (SetProperty(ref _sideA, value))
+                OnPropertyChanged(nameof(IconA));
+        }
+    }
+
+    public CompareSide? SideB
+    {
+        get => _sideB;
+        private set
+        {
+            if (SetProperty(ref _sideB, value))
+                OnPropertyChanged(nameof(IconB));
+        }
+    }
+
+    // Images are bound to these direct properties: on Windows an Image bound through a
+    // nested path (SideA.Icon) did not display, while direct string properties do.
+    public string IconA => SideA?.Icon ?? "wx_cloudy.png";
+    public string IconB => SideB?.Icon ?? "wx_cloudy.png";
 
     public string NameA => SelectedA?.Name ?? "A";
     public string NameB => SelectedB?.Name ?? "B";
@@ -162,8 +187,12 @@ public class CompareViewModel : BaseViewModel
 
             _reportA = taskA.Result.Report;
             _reportB = taskB.Result.Report;
-            SideA = BuildSide(a, taskA.Result);
-            SideB = BuildSide(b, taskB.Result);
+            if (_reportA is null || _reportB is null)
+            {
+                // Show() needs both reports, so show the error on the side cards here instead.
+                SideA = BuildSide(a, taskA.Result);
+                SideB = BuildSide(b, taskB.Result);
+            }
             StatusMessage = taskA.Result.IsStale || taskB.Result.IsStale ? "Some data is older because the latest forecast could not be downloaded." : null;
             Show();
         }
@@ -214,7 +243,7 @@ public class CompareViewModel : BaseViewModel
             return;
         }
 
-        // Rebuild the side cards too, so a unit change is reflected everywhere.
+        // Build the side cards here (also re-run on a unit change, so they update too).
         SideA = BuildSide(_reportA.Location, new ForecastResult { Report = _reportA });
         SideB = BuildSide(_reportB.Location, new ForecastResult { Report = _reportB });
 

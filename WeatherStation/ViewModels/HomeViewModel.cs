@@ -249,9 +249,16 @@ public class HomeViewModel : BaseViewModel
 
         if (report is null)
         {
+            // Clear the previous place's values so they are never shown under the new name.
             HasData = false;
             Days.Clear();
             Chart = null;
+            Temperature = UnitFormatter.Missing;
+            Condition = string.Empty;
+            HighLow = string.Empty;
+            UpdatedText = string.Empty;
+            ConditionIcon = "wx_cloudy.png";
+            HeroBrush = new SolidColorBrush(Color.FromArgb("#3B78C2"));
             return;
         }
 

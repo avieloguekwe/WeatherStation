@@ -1,10 +1,11 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:WeatherStation.ViewModels"
              x:Class="WeatherStation.Views.PlannerPage"
              x:DataType="vm:PlannerViewModel"
-             Title="Activity planner">
+             Title="Activity planner"
+             Shell.NavBarIsVisible="False">
 
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
         <CollectionView x:Name="ActivitiesList"
@@ -109,9 +110,9 @@
                                     <Label Style="{StaticResource Caption}">
                                         <Label.FormattedText>
                                             <FormattedString>
-                                                <Span Text="ðŸ“ " />
+                                                <Span Text="📍 " />
                                                 <Span Text="{Binding LocationName}" />
-                                                <Span Text="   ðŸ—“ " />
+                                                <Span Text="   🗓 " />
                                                 <Span Text="{Binding DateText}" />
                                             </FormattedString>
                                         </Label.FormattedText>
