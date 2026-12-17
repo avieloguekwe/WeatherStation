@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             x:Class="WeatherStation.Views.PlacesPage"
+             x:DataType="vm:PlacesViewModel"
+             Title="Places">
+
+    <CollectionView x:Name="PlacesList"
+                    ItemsSource="{Binding Groups}"
+                    IsGrouped="True"
+                    SelectionMode="None"
+                    MaximumWidthRequest="900">
+
+        <!-- ===== Search box + worldwide results ===== -->
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="16,12,16,0" Spacing="10">
+                <Border Style="{StaticResource Card}" Padding="12,4">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <Entry Text="{Binding SearchText}"
+                               Placeholder="Filter places, or search any town worldwide"
+                               ReturnType="Search"
+                               ReturnCommand="{Binding SearchWorldCommand}"
+                               ClearButtonVisibility="WhileEditing" />
+                        <Button Grid.Column="1" Text="Search world" Command="{Binding SearchWorldCommand}"
+                                Padding="12,6" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+                <ActivityIndicator IsRunning="{Binding IsSearchingWorld}" IsVisible="{Binding IsSearchingWorld}" HeightRequest="28" />
+
+                <Border Style="{StaticResource Banner}" IsVisible="{Binding HasWorldMessage}">
+                    <Label Text="{Binding WorldMessage}" TextColor="{StaticResource Warning}" />
+                </Border>
+
+                <!-- Results from the Open-Meteo geocoding API -->
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding WorldResults}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LocationItem">
+                            <Border Style="{StaticResource Card}" Padding="12,10">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <VerticalStackLayout VerticalOptions="Center">
+                                        <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" />
+                                        <Label Text="{Binding Subtitle}" Style="{StaticResource Caption}" />
+                                        <Label Text="{Binding Summary}" Style="{StaticResource Caption}" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="Add" VerticalOptions="Center"
+                                            Command="{Binding AddWorldResultCommand, Source={RelativeSource AncestorType={x:Type vm:PlacesViewModel}}, x:DataType=vm:PlacesViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <!-- ===== Group headings ===== -->
+        <CollectionView.GroupHeaderTemplate>
+            <DataTemplate x:DataType="vm:LocationGroup">
+                <Grid Padding="16,8,16,0" ColumnDefinitions="*,Auto">
+                    <Label Text="{Binding Title}" Style="{StaticResource SectionHeader}" />
+                </Grid>
+            </DataTemplate>
+        </CollectionView.GroupHeaderTemplate>
+
+        <!-- ===== One place ===== -->
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:LocationItem">
+                <Grid Padding="16,4">
+                    <Border Style="{StaticResource Card}" Padding="12,8">
+                        <Border.Triggers>
+                            <!-- Highlight the place currently shown on the Today tab -->
+                            <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                <Setter Property="StrokeThickness" Value="2" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:PlacesViewModel}}, x:DataType=vm:PlacesViewModel}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="40,*,Auto,Auto" ColumnSpacing="10">
+                            <Image Source="{Binding Icon}" WidthRequest="36" HeightRequest="36" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" />
+                                <Label Text="{Binding Subtitle}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Summary}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="2" Text="✕" Style="{StaticResource IconButton}" FontSize="16"
+                                    IsVisible="{Binding IsCustom}"
+                                    TextColor="{StaticResource Poor}"
+                                    SemanticProperties.Description="Remove this place"
+                                    ToolTipProperties.Text="Remove"
+                                    Command="{Binding RemoveCustomCommand, Source={RelativeSource AncestorType={x:Type vm:PlacesViewModel}}, x:DataType=vm:PlacesViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            <Button Grid.Column="3" Text="{Binding StarGlyph}" Style="{StaticResource IconButton}"
+                                    TextColor="{StaticResource Accent}"
+                                    SemanticProperties.Description="Add or remove from favourites"
+                                    ToolTipProperties.Text="Favourite"
+                                    Command="{Binding ToggleFavouriteCommand, Source={RelativeSource AncestorType={x:Type vm:PlacesViewModel}}, x:DataType=vm:PlacesViewModel}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+
+        <CollectionView.Footer>
+            <VerticalStackLayout Padding="16,8,16,24">
+                <Button Text="Clear recently viewed" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ClearRecentsCommand}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </CollectionView.Footer>
+    </CollectionView>
+</ContentPage>

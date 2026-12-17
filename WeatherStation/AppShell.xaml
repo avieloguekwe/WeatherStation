@@ -11,6 +11,8 @@
     <TabBar>
         <ShellContent Title="Today" Icon="tab_today.png" Route="today"
                       ContentTemplate="{DataTemplate views:HomePage}" />
+        <ShellContent Title="Places" Icon="tab_places.png" Route="places"
+                      ContentTemplate="{DataTemplate views:PlacesPage}" />
     </TabBar>
 
 </Shell>

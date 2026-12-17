@@ -54,5 +54,7 @@ public static class MauiProgram
         // Tab pages live for the whole session, so they are singletons (keeps scroll position and state).
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<HomePage>();
+        services.AddSingleton<PlacesViewModel>();
+        services.AddSingleton<PlacesPage>();
     }
 }
