@@ -56,5 +56,7 @@ public static class MauiProgram
         services.AddSingleton<HomePage>();
         services.AddSingleton<PlacesViewModel>();
         services.AddSingleton<PlacesPage>();
+        services.AddSingleton<CompareViewModel>();
+        services.AddSingleton<ComparePage>();
     }
 }

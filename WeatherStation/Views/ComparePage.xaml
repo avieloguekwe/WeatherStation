@@ -1,0 +1,159 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:WeatherStation.ViewModels"
+             x:Class="WeatherStation.Views.ComparePage"
+             x:DataType="vm:CompareViewModel"
+             Title="Compare">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,12,16,24" Spacing="14" MaximumWidthRequest="900">
+
+            <!-- Choose the two places -->
+            <Border Style="{StaticResource Card}" Padding="12,6">
+                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="6">
+                    <Picker Title="First place" ItemsSource="{Binding AllLocations}" SelectedItem="{Binding SelectedA}" />
+                    <Button Grid.Column="1" Text="â‡„" Style="{StaticResource IconButton}"
+                            Command="{Binding SwapCommand}"
+                            SemanticProperties.Description="Swap the two places"
+                            ToolTipProperties.Text="Swap" />
+                    <Picker Grid.Column="2" Title="Second place" ItemsSource="{Binding AllLocations}" SelectedItem="{Binding SelectedB}" />
+                </Grid>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="28" />
+
+            <Border Style="{StaticResource Banner}" IsVisible="{Binding HasStatusMessage}">
+                <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Warning}" />
+            </Border>
+
+            <!-- Side-by-side "now" cards -->
+            <Grid x:Name="SideCards" ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border Style="{StaticResource Card}" BindingContext="{Binding SideA, x:DataType=vm:CompareViewModel}" x:DataType="vm:CompareSide">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding Name}" Style="{StaticResource Subtitle}" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding Error}" IsVisible="{Binding HasError}" TextColor="{StaticResource Poor}" />
+                        <HorizontalStackLayout Spacing="8">
+                            <Image Source="{Binding Icon}" WidthRequest="56" HeightRequest="56" />
+                            <Label Text="{Binding Temperature}" FontSize="{DynamicResource FontTitle}" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding Condition}" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding HighLow}" Style="{StaticResource Caption}" />
+                        <Label Style="{StaticResource Caption}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Feels " /><Span Text="{Binding FeelsLike}" FontFamily="OpenSansSemibold" />
+                                    <Span Text="  Â·  Humidity " /><Span Text="{Binding Humidity}" FontFamily="OpenSansSemibold" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label Style="{StaticResource Caption}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Wind " /><Span Text="{Binding Wind}" FontFamily="OpenSansSemibold" />
+                                    <Span Text="  Â·  Rain " /><Span Text="{Binding RainToday}" FontFamily="OpenSansSemibold" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}" BindingContext="{Binding SideB, x:DataType=vm:CompareViewModel}" x:DataType="vm:CompareSide">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding Name}" Style="{StaticResource Subtitle}" LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding Error}" IsVisible="{Binding HasError}" TextColor="{StaticResource Poor}" />
+                        <HorizontalStackLayout Spacing="8">
+                            <Image Source="{Binding Icon}" WidthRequest="56" HeightRequest="56" />
+                            <Label Text="{Binding Temperature}" FontSize="{DynamicResource FontTitle}" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding Condition}" Style="{StaticResource Muted}" />
+                        <Label Text="{Binding HighLow}" Style="{StaticResource Caption}" />
+                        <Label Style="{StaticResource Caption}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Feels " /><Span Text="{Binding FeelsLike}" FontFamily="OpenSansSemibold" />
+                                    <Span Text="  Â·  Humidity " /><Span Text="{Binding Humidity}" FontFamily="OpenSansSemibold" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label Style="{StaticResource Caption}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Wind " /><Span Text="{Binding Wind}" FontFamily="OpenSansSemibold" />
+                                    <Span Text="  Â·  Rain " /><Span Text="{Binding RainToday}" FontFamily="OpenSansSemibold" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Conclusions -->
+            <Border Style="{StaticResource Card}" IsVisible="{Binding HasResults}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="At a glance" Style="{StaticResource Subtitle}" />
+                    <VerticalStackLayout x:Name="InsightsList" Spacing="6" BindableLayout.ItemsSource="{Binding Insights}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Day-by-day table -->
+            <Border Style="{StaticResource Card}" Padding="8" IsVisible="{Binding HasResults}">
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="96,*,*" Padding="8,4">
+                        <Label Text="Day" Style="{StaticResource SectionHeader}" Margin="0" />
+                        <Label Grid.Column="1" Text="{Binding NameA}" Style="{StaticResource SectionHeader}" Margin="0" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" />
+                        <Label Grid.Column="2" Text="{Binding NameB}" Style="{StaticResource SectionHeader}" Margin="0" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" />
+                    </Grid>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CompareRow">
+                                <Grid ColumnDefinitions="96,*,*" Padding="8,6" ColumnSpacing="6">
+                                    <Label Text="{Binding DayLabel}" FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+
+                                    <!-- The warmer place each day gets a tinted background -->
+                                    <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="6,2" BackgroundColor="Transparent">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding AIsWarmer}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="#26F5A524" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                                            <Image Source="{Binding IconA}" WidthRequest="30" HeightRequest="30" />
+                                            <VerticalStackLayout VerticalOptions="Center">
+                                                <Label Text="{Binding TempsA}" FontSize="{DynamicResource FontCaption}" FontFamily="OpenSansSemibold" />
+                                                <Label Text="{Binding RainA}" FontSize="{DynamicResource FontCaption}" TextColor="#1E88E5" />
+                                            </VerticalStackLayout>
+                                        </HorizontalStackLayout>
+                                    </Border>
+
+                                    <Border Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="6,2" BackgroundColor="Transparent">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding BIsWarmer}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="#26F5A524" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                                            <Image Source="{Binding IconB}" WidthRequest="30" HeightRequest="30" />
+                                            <VerticalStackLayout VerticalOptions="Center">
+                                                <Label Text="{Binding TempsB}" FontSize="{DynamicResource FontCaption}" FontFamily="OpenSansSemibold" />
+                                                <Label Text="{Binding RainB}" FontSize="{DynamicResource FontCaption}" TextColor="#1E88E5" />
+                                            </VerticalStackLayout>
+                                        </HorizontalStackLayout>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="Highlighted = warmer that day" Style="{StaticResource Caption}" Margin="8,6" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Refresh both" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

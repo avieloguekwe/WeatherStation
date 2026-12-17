@@ -13,6 +13,8 @@
                       ContentTemplate="{DataTemplate views:HomePage}" />
         <ShellContent Title="Places" Icon="tab_places.png" Route="places"
                       ContentTemplate="{DataTemplate views:PlacesPage}" />
+        <ShellContent Title="Compare" Icon="tab_compare.png" Route="compare"
+                      ContentTemplate="{DataTemplate views:ComparePage}" />
     </TabBar>
 
 </Shell>
